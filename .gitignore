@@ -1,7 +1,11 @@
 node_modules
 .next
+.open-next
+.wrangler
 out
 dist
+.dev.vars
+cloudflare-env.d.ts
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts

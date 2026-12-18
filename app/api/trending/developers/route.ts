@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
  * few times per hour.
  */
 
-export const revalidate = 600;
+export const dynamic = "force-dynamic";
 
 const TRENDING_URL = "https://github.com/trending/developers";
 const TTL_MS = 10 * 60 * 1000;
@@ -97,7 +97,7 @@ export async function GET() {
   try {
     const res = await fetch(TRENDING_URL, {
       headers: { "User-Agent": UA, Accept: "text/html" },
-      next: { revalidate: 600 },
+      cache: "no-store",
     });
     if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
     const developers = parseTrendingDevelopers(await res.text());
