@@ -1,0 +1,24 @@
+import { chromium } from "playwright-core";
+const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const BASE = process.env.BASE_URL || "http://localhost:3000";
+const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.goto(BASE, { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(1500);
+const info = await page.evaluate(() => {
+  const c = document.createElement("canvas");
+  c.width = 1280; c.height = 800;
+  c.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none";
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "red";
+  ctx.fillRect(0, 0, 500, 500);
+  document.body.style.isolation = "isolate";
+  document.body.appendChild(c);
+  const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
+  const bodyBg = getComputedStyle(document.body).backgroundColor;
+  const root = document.querySelector("main, body > div");
+  return { htmlBg, bodyBg, rootClass: root?.className?.slice(0, 80), rootBg: root ? getComputedStyle(root).backgroundColor : null };
+});
+console.log(info);
+await page.screenshot({ path: "/private/var/folders/4b/j4tt6f49563bhn5ytsz7t0rr0000gn/T/opencode/shots-verify/stack-test.png" });
+await browser.close();

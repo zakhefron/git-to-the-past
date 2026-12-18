@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "wrap-anything": {
+      "commit": "27480153e841393d169950477009d77a64a96970",
+      "computedHash": "e683d127f384f29268ec7327893189f4494d05486f4f236580e26c79888d9f84",
+      "skillPath": "skills/wrap-anything/SKILL.md",
+      "source": "Butter-Creatives/wrap-anything",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
