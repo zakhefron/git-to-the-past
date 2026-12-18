@@ -106,7 +106,7 @@ export function RewindForm({
             "Opening…"
           ) : (
             <>
-              <span className="hidden sm:inline">Generate My Rewind</span>
+              <span className="hidden sm:inline">Rewind</span>
               <span className="sm:hidden">Rewind me</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-focus-within:translate-x-0.5" />
             </>
@@ -124,7 +124,7 @@ export function RewindForm({
         </p>
       )}
 
-      <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-2 ${compact ? "mt-4" : "mt-5"}`}>
+      <div className={`flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2 ${compact ? "mt-4" : "mt-5"}`}>
         <span className="inline-flex items-center gap-1.5">
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-cream/45">Year</span>
           <label className="relative inline-flex h-8 items-center rounded-full border border-line bg-surface-soft transition-colors focus-within:border-lime/60 hover:border-lime/40">
@@ -150,7 +150,7 @@ export function RewindForm({
         </span>
         <span aria-hidden="true" className="hidden h-4 w-px bg-line sm:block" />
         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-cream/45">Try</span>
-        {["sample", "torvalds", "sindresorhus"].map((name) => (
+        {["sample"].map((name) => (
           <button
             key={name}
             type="button"

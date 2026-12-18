@@ -332,7 +332,6 @@ interface ProfileSeed {
  */
 const PROFILE_SEEDS: Record<string, ProfileSeed[]> = {
   typescript: [
-    { handle: "sindresorhus", name: "Sindre Sorhus", blurb: "Prolific open-source builder of Node and macOS tools", role: "open-source builder" },
     { handle: "antfu", name: "Anthony Fu", blurb: "Open-source developer behind Vitest and Vue tooling", role: "tooling author" },
     { handle: "Rich-Harris", name: "Rich Harris", blurb: "Creator of Svelte and a former newsroom developer", role: "framework creator" },
   ],
@@ -362,7 +361,6 @@ const PROFILE_SEEDS: Record<string, ProfileSeed[]> = {
     { handle: "joshlong", name: "Josh Long", blurb: "Spring developer advocate and Java author", role: "developer advocate" },
   ],
   c: [
-    { handle: "torvalds", name: "Linus Torvalds", blurb: "Creator of Linux and Git", role: "systems legend" },
     { handle: "antirez", name: "Salvatore Sanfilippo", blurb: "Creator of Redis", role: "database author" },
     { handle: "redis", name: "Redis", blurb: "The in-memory data store project on GitHub", role: "database project" },
   ],
@@ -397,7 +395,6 @@ const PROFILE_SEEDS: Record<string, ProfileSeed[]> = {
     { handle: "nvm-sh", name: "nvm", blurb: "Node Version Manager on GitHub", role: "developer tool" },
   ],
   html: [
-    { handle: "sindresorhus", name: "Sindre Sorhus", blurb: "Prolific open-source builder of Node and macOS tools", role: "open-source builder" },
     { handle: "antfu", name: "Anthony Fu", blurb: "Open-source developer behind Vitest and Vue tooling", role: "tooling author" },
     { handle: "kentcdodds", name: "Kent C. Dodds", blurb: "Educator and maintainer behind Testing Library and Remix", role: "educator & maintainer" },
   ],
@@ -429,7 +426,6 @@ const PROFILE_SEEDS: Record<string, ProfileSeed[]> = {
 };
 
 const FALLBACK_SEEDS: ProfileSeed[] = [
-  { handle: "sindresorhus", name: "Sindre Sorhus", blurb: "Prolific open-source builder of Node and macOS tools", role: "open-source builder" },
   { handle: "antfu", name: "Anthony Fu", blurb: "Open-source developer behind Vitest and Vue tooling", role: "tooling author" },
   { handle: "kentcdodds", name: "Kent C. Dodds", blurb: "Educator and maintainer behind Testing Library and Remix", role: "educator & maintainer" },
 ];
