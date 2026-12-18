@@ -174,11 +174,11 @@ export function Landing() {
               <ArrowUpRight className="h-3 w-3" />
             </Link>
             <a
-              href="https://github.com"
+              href="https://github.com/zakhefron/git-to-the-past"
               target="_blank"
               rel="noreferrer noopener"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface-soft text-cream/80 transition-all duration-200 hover:border-lime/45 hover:text-lime sm:w-auto sm:gap-2 sm:px-4"
-              aria-label="GitHub (opens in a new tab)"
+              aria-label="GitHub repository (opens in a new tab)"
             >
               <GithubIcon />
               <span className="hidden font-mono text-[10px] font-bold uppercase tracking-[0.12em] sm:inline">GitHub</span>
@@ -691,6 +691,14 @@ export function Landing() {
               <Link href="/wrapped/sample" className="inline-flex items-center gap-1.5 text-lime hover:underline">
                 Sample story <ArrowRight className="h-3.5 w-3.5" />
               </Link>
+              <a
+                href="https://github.com/zakhefron/git-to-the-past"
+                target="_blank"
+                rel="noreferrer noopener"
+                className="transition-colors hover:text-lime"
+              >
+                GitHub
+              </a>
             </div>
             <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-cream/30">
               Next.js · Canvas · WebCodecs · Mediabunny · GSAP · Three.js · Web Audio
