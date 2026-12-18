@@ -181,7 +181,9 @@
   --page-bg: #f7f2e9;
 }
 
-/* Theme wipe: the incoming page is clipped over the outgoing snapshot. */
+/* Theme wipe: the incoming page is clipped over the outgoing snapshot. Hit
+   testing is handled by forwarding clicks, since the snapshot is a glass pane
+   in the top layer. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
