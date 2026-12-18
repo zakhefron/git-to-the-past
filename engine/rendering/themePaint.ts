@@ -500,8 +500,45 @@ export function paintOverlay(rc: RenderContext): void {
 }
 
 // ---------------------------------------------------------------------------
-// Scene transitions — the next story card rises over the previous one.
+// Scene transitions — the next story grows out of a small element of the last.
 // ---------------------------------------------------------------------------
+
+/**
+ * The small element each chapter hands to the next one, as a rect of the
+ * frame (0..1). The next scene expands from it like a card opening up.
+ */
+const TRANSITION_ANCHORS: Record<string, { cx: number; cy: number; w: number; h: number }> = {
+  opening: { cx: 0.868, cy: 0.675, w: 0.174, h: 0.098 },
+  journey: { cx: 0.283, cy: 0.274, w: 0.418, h: 0.09 },
+  dna: { cx: 0.5, cy: 0.47, w: 0.85, h: 0.18 },
+  projects: { cx: 0.5, cy: 0.655, w: 0.393, h: 0.257 },
+  impact: { cx: 0.5, cy: 0.418, w: 0.852, h: 0.199 },
+  personality: { cx: 0.5, cy: 0.418, w: 0.852, h: 0.172 },
+  finale: { cx: 0.5, cy: 0.245, w: 0.148, h: 0.083 },
+};
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+/** Rounded-rect path used as a clip for the incoming scene. */
+function roundedRectPath(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
 
 export function compositeTransition(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
@@ -519,6 +556,7 @@ export function compositeTransition(
   const prog = clamp01(p);
   const e = easeInOutCubic(prog);
   const incoming = toSceneId ?? fromSceneId ?? "opening";
+  const outgoing = fromSceneId ?? incoming;
   const inc = getScreen(theme, incoming);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -530,9 +568,35 @@ export function compositeTransition(
   bg.addColorStop(1, inc.bg2);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  // Outgoing story lifts away; incoming rises from below with a soft edge.
-  ctx.drawImage(from, 0, -e * h, w, h);
-  ctx.drawImage(to, 0, (1 - e) * h, w, h);
+
+  const anchor = TRANSITION_ANCHORS[outgoing] ?? { cx: 0.5, cy: 0.5, w: 0.5, h: 0.3 };
+  const ax = anchor.cx * w;
+  const ay = anchor.cy * h;
+  const aw = Math.max(24, anchor.w * w);
+  const ah = Math.max(24, anchor.h * h);
+
+  // The outgoing story drifts up and scales slightly, like a page pushing back.
+  ctx.save();
+  const scale = 1 + 0.05 * e;
+  ctx.translate(ax, ay);
+  ctx.scale(scale, scale);
+  ctx.translate(-ax, -ay);
+  ctx.globalAlpha = 1 - 0.25 * e;
+  ctx.drawImage(from, 0, 0, w, h);
+  ctx.restore();
+
+  // The incoming story opens from the anchor element: its rect grows to the
+  // full frame while the corner radius melts away.
+  const x = lerp(ax - aw / 2, 0, e);
+  const y = lerp(ay - ah / 2, 0, e);
+  const rw = lerp(aw, w, e);
+  const rh = lerp(ah, h, e);
+  const radius = Math.min(aw, ah) * 0.3 * (1 - e);
+  ctx.save();
+  roundedRectPath(ctx, x, y, rw, rh, radius);
+  ctx.clip();
+  ctx.drawImage(to, 0, 0, w, h);
+  ctx.restore();
   ctx.restore();
 }
 

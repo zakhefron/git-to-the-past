@@ -13,6 +13,7 @@ import type {
   Metric,
   MonthlyActivity,
   ProfileSummary,
+  PublicContributions,
   RepoCard,
   WrappedData,
   WrappedStats,
@@ -31,6 +32,8 @@ export interface RawCollection {
   prs: number | null;
   issues: number | null;
   graphql: GitHubGraphQLContributions | null;
+  /** Exact public calendar fetched from GitHub's public page (no token). */
+  publicCalendar: PublicContributions | null;
   rateLimit: GitHubRateLimit | null;
   searchFailed: boolean;
   graphqlError: string | null;
@@ -69,15 +72,17 @@ function isInYear(iso: string | null | undefined, year: number): boolean {
   return t >= start && t <= end;
 }
 
-function buildContributions(gql: GitHubGraphQLContributions): ContributionSummary {
-  const calendar: { date: string; count: number }[] = [];
-  for (const week of gql.contributionCalendar.weeks) {
-    for (const day of week.contributionDays) {
-      calendar.push({ date: day.date, count: day.contributionCount });
-    }
-  }
-  calendar.sort((a, b) => a.date.localeCompare(b.date));
+interface CalendarSummary {
+  calendar: { date: string; count: number }[];
+  activeDays: number;
+  longestStreak: number;
+  busiestDay: { date: string; count: number } | null;
+  busiestMonth: { month: number; count: number } | null;
+}
 
+/** Shared calendar math for token and public-page contribution data. */
+function summarizeCalendar(days: { date: string; count: number }[]): CalendarSummary {
+  const calendar = [...days].sort((a, b) => a.date.localeCompare(b.date));
   const activeDays = calendar.filter((d) => d.count > 0).length;
 
   // Longest run of consecutive active days.
@@ -108,6 +113,17 @@ function buildContributions(gql: GitHubGraphQLContributions): ContributionSummar
     if (count > (busiestMonth?.count ?? 0)) busiestMonth = { month, count };
   });
 
+  return { calendar, activeDays, longestStreak: longest, busiestDay, busiestMonth };
+}
+
+function buildContributions(gql: GitHubGraphQLContributions): ContributionSummary {
+  const calendar: { date: string; count: number }[] = [];
+  for (const week of gql.contributionCalendar.weeks) {
+    for (const day of week.contributionDays) {
+      calendar.push({ date: day.date, count: day.contributionCount });
+    }
+  }
+
   const commitsByRepo = gql.commitContributionsByRepository
     .map((r) => ({
       name: r.repository.nameWithOwner,
@@ -118,18 +134,30 @@ function buildContributions(gql: GitHubGraphQLContributions): ContributionSummar
     .sort((a, b) => b.count - a.count);
 
   return {
+    ...summarizeCalendar(calendar),
     total: gql.contributionCalendar.totalContributions,
-    calendar,
-    longestStreak: longest,
-    activeDays,
-    busiestDay,
-    busiestMonth,
     restricted: gql.restrictedContributionsCount,
     commits: gql.totalCommitContributions,
     prs: gql.totalPullRequestContributions,
     issues: gql.totalIssueContributions,
     reviews: gql.totalPullRequestReviewContributions,
     commitsByRepo,
+    source: "token",
+  };
+}
+
+/** Same shape, filled from GitHub's public calendar page (no token). */
+function buildPublicContributions(pc: PublicContributions): ContributionSummary {
+  return {
+    ...summarizeCalendar(pc.calendar),
+    total: pc.total,
+    restricted: 0,
+    commits: 0,
+    prs: 0,
+    issues: 0,
+    reviews: 0,
+    commitsByRepo: [],
+    source: "public",
   };
 }
 
@@ -143,6 +171,19 @@ function monthFromIso(iso: string): number | null {
 function yearFromIso(iso: string): number | null {
   const m = iso.match(/^(\d{4})-/);
   return m ? Number(m[1]) : null;
+}
+
+/** Group ISO timestamps into per-day counts for the story year. */
+function dailyFromIsoDates(dates: string[], year: number): { date: string; count: number }[] {
+  const map = new Map<string, number>();
+  for (const iso of dates) {
+    if (yearFromIso(iso) !== year) continue;
+    const day = iso.slice(0, 10);
+    map.set(day, (map.get(day) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([date, count]) => ({ date, count }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function hourFromIso(iso: string): number | null {
@@ -230,6 +271,9 @@ function buildActivity(
     const night = hours.reduce((a, v, h) => a + (h >= 22 || h < 5 ? v : 0), 0);
     return {
       monthly,
+      daily: contributions.calendar
+        .filter((d) => d.count > 0 && d.date.startsWith(`${year}-`))
+        .map((d) => ({ date: d.date, count: d.count })),
       source: "contributions",
       label: "Contribution calendar, verified by GitHub",
       sampledCommits: inYearSample,
@@ -256,6 +300,10 @@ function buildActivity(
     }
     return {
       monthly,
+      daily: dailyFromIsoDates(
+        samples.flatMap((s) => s.commits.map((c) => c.date)),
+        year,
+      ),
       source: "commits-sample",
       label: `Sampled from ${formatNumber(sampleStats.sampledCommits)} recent public ${pluralize(sampleStats.sampledCommits, "commit")} in ${samples.length} ${pluralize(samples.length, "repository", "repositories")}`,
       ...sampleStats,
@@ -275,6 +323,7 @@ function buildActivity(
     }
     return {
       monthly,
+      daily: dailyFromIsoDates(createdRepos.map((r) => r.createdAt), year),
       source: "repo-creation",
       label: "Public repositories created, by month",
       sampledCommits: 0,
@@ -290,6 +339,7 @@ function buildActivity(
   void repos;
   return {
     monthly: Array.from({ length: 12 }, (_, month) => ({ month, count: 0 })),
+    daily: [],
     source: "none",
     label: "No monthly activity was available from public data",
     sampledCommits: 0,
@@ -362,6 +412,7 @@ export function aggregateWrapped(raw: RawCollection, year = currentYear()): Wrap
     .sort((a, b) => b.repos - a.repos || a.name.localeCompare(b.name));
 
   const contributions = raw.graphql ? buildContributions(raw.graphql) : null;
+  const publicCalendar = raw.publicCalendar ? buildPublicContributions(raw.publicCalendar) : null;
 
   let prs: Metric;
   let issues: Metric;
@@ -390,7 +441,7 @@ export function aggregateWrapped(raw: RawCollection, year = currentYear()): Wrap
     issues = { value: null, confidence: "unavailable", note: "Not available without a token right now" };
   }
 
-  const activity = buildActivity(year, contributions, raw.commitSamples, owned, createdRepos);
+  const activity = buildActivity(year, contributions ?? publicCalendar, raw.commitSamples, owned, createdRepos);
 
   // Most active repository.
   let mostActive: WrappedStats["mostActive"] = null;
@@ -459,6 +510,7 @@ export function aggregateWrapped(raw: RawCollection, year = currentYear()): Wrap
     issues,
     commits: commitsMetric,
     contributions,
+    publicCalendar,
     activity,
     yearsOnGitHub,
   };
@@ -473,7 +525,9 @@ export function aggregateWrapped(raw: RawCollection, year = currentYear()): Wrap
   ];
   if (!raw.graphql) {
     caveats.push(
-      "No token was used, so contribution totals, streaks and daily activity are unavailable. Commit counts shown come only from sampled public repositories.",
+      publicCalendar
+        ? "The public contribution calendar was read from GitHub without a token; private contributions and PR/issue totals still require one."
+        : "No token was used, so GitHub's contribution calendar is unavailable. Commit counts shown come only from sampled public repositories.",
     );
   } else {
     if (contributions && contributions.restricted > 0) {

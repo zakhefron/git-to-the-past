@@ -242,8 +242,10 @@ export function buildDemoData(year = currentYear()): WrappedData {
     issues: { value: 22, confidence: "verified", note: `Issues opened in ${year}, counted by GitHub` },
     commits: { value: 684, confidence: "verified", note: `Commits counted by GitHub in ${year}` },
     contributions,
+    publicCalendar: null,
     activity: {
       monthly,
+      daily: contributions.calendar.filter((d) => d.count > 0).map((d) => ({ date: d.date, count: d.count })),
       source: "contributions",
       label: "Contribution calendar, verified by GitHub",
       sampledCommits: 96,

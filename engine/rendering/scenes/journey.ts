@@ -23,11 +23,11 @@ interface MetricItem {
   confidence: "verified" | "sampled" | "unavailable";
 }
 
-function confColor(rc: RenderContext, confidence: string): string {
+/** Four distinct tones, one per stat tile, drawn from the chapter's palette. */
+function tileTone(rc: RenderContext, index: number): string {
   const s = palette(rc);
-  if (confidence === "verified") return s.accent;
-  if (confidence === "sampled") return s.accent2;
-  return "#8A93A6";
+  const tones = [s.accent, s.accent2, s.panelAccent, s.fg];
+  return tones[index % tones.length];
 }
 
 function buildMetrics(highlights: StoryHighlights): MetricItem[] {
@@ -156,7 +156,7 @@ export function drawJourney(rc: RenderContext): void {
       size: fitSize(ctx, m.label.toUpperCase(), labelFont, innerW, 12),
     });
 
-    const valueBase = displayFont(rc, portrait ? 82 : 70, { color: confColor(rc, m.confidence) });
+    const valueBase = displayFont(rc, portrait ? 82 : 70, { color: tileTone(rc, i) });
     const valueSize = fitSize(ctx, valueStr, valueBase, innerW, 36);
     drawText(ctx, valueStr, x + pad - valueSize * 0.02, y + tileH - (portrait ? 54 : 50), {
       ...valueBase,

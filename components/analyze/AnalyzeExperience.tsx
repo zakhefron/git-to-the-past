@@ -496,7 +496,7 @@ export function AnalyzeExperience({ username: rawUsername, year }: { username: s
 function SuccessPanel({ data, source }: { data: WrappedData; source: string | null }) {
   const s = data.stats;
   const archetype = ARCHETYPES[data.personality.archetype];
-  const contributions = s.contributions;
+  const contributions = s.contributions ?? s.publicCalendar;
   const commitsSampled = s.commits.value != null && s.commits.confidence === "sampled";
   const topLang = s.languages[0];
   const highlights = resolveHighlights(data);
@@ -512,7 +512,7 @@ function SuccessPanel({ data, source }: { data: WrappedData; source: string | nu
       ? {
           label: `Contributions in ${data.year}`,
           value: formatNumber(contributions.total),
-          note: `Verified calendar · ${formatNumber(contributions.activeDays)} active days · longest streak ${formatNumber(contributions.longestStreak)}d`,
+          note: `${contributions.source === "public" ? "Public calendar" : "Verified calendar"} · ${formatNumber(contributions.activeDays)} active days · longest streak ${formatNumber(contributions.longestStreak)}d`,
           tone: "verified",
         }
       : commitsSampled

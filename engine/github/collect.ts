@@ -1,4 +1,4 @@
-import type { WrappedData } from "@/types/wrapped";
+import type { PublicContributions, WrappedData } from "@/types/wrapped";
 import { currentYear, normalizeYear } from "@/types/wrapped";
 import type { GitHubRateLimit, GitHubRepo } from "@/types/github";
 import { GitHubApiError } from "./client";
@@ -17,6 +17,8 @@ export interface CollectOptions {
   token?: string | null;
   signal?: AbortSignal;
   year?: number;
+  /** Exact public contribution calendar, fetched by the caller when no token is available. */
+  publicCalendar?: PublicContributions | null;
   onProgress?: (p: CollectProgress) => void;
 }
 
@@ -260,6 +262,7 @@ export async function collectWrappedData(
     prs,
     issues,
     graphql,
+    publicCalendar: options.publicCalendar ?? null,
     rateLimit,
     searchFailed,
     graphqlError,

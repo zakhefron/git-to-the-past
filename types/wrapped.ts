@@ -86,6 +86,8 @@ export type ActivitySource =
 
 export interface ActivityBreakdown {
   monthly: MonthlyActivity[];
+  /** Per-day activity for the story year, from the best available source. */
+  daily: { date: string; count: number }[];
   source: ActivitySource;
   label: string;
   /** Number of public commits inspected, if any. */
@@ -112,6 +114,14 @@ export interface ContributionSummary {
   issues: number;
   reviews: number;
   commitsByRepo: { name: string; url: string; count: number }[];
+  /** Where the calendar came from: an authenticated GraphQL read or GitHub's public page. */
+  source?: "token" | "public";
+}
+
+/** Exact public contribution calendar (no token required). */
+export interface PublicContributions {
+  total: number;
+  calendar: { date: string; count: number }[];
 }
 
 export interface WrappedStats {
@@ -130,6 +140,8 @@ export interface WrappedStats {
   issues: Metric;
   commits: Metric;
   contributions: ContributionSummary | null;
+  /** Exact public calendar, read from GitHub's public page when no token is used. */
+  publicCalendar: ContributionSummary | null;
   activity: ActivityBreakdown;
   yearsOnGitHub: number;
 }
@@ -159,7 +171,7 @@ export interface Personality {
   confidence: "high" | "medium" | "low";
 }
 
-export const WRAPPED_SCHEMA_VERSION = 2;
+export const WRAPPED_SCHEMA_VERSION = 3;
 
 export interface Achievement {
   id: string;

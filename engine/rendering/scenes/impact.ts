@@ -254,16 +254,41 @@ export function drawImpact(rc: RenderContext): void {
   const out = outro(rc, 0.22);
   const stats = data.stats;
   const stars = stats.stars;
+  const calendar = stats.contributions ?? stats.publicCalendar;
+  const hasPrs = stats.prs.value != null && stats.prs.confidence !== "unavailable";
+  const hasIssues = stats.issues.value != null && stats.issues.confidence !== "unavailable";
 
   const satellites: Satellite[] = [
     {
       label: "Forks",
-      metric: { value: stats.forks, confidence: "verified" },
+      metric: { value: stats.forks, confidence: "verified", note: "Current total" },
       caption: "Current total",
     },
-    { label: "Pull requests", metric: stats.prs, caption: `Opened in ${data.year}` },
-    { label: "Issues", metric: stats.issues, caption: `Opened in ${data.year}` },
+    // Prefer the real PR/issue counts; without a token, fall back to the
+    // exact public calendar rather than showing a placeholder.
+    hasPrs
+      ? { label: "Pull requests", metric: stats.prs, caption: `Opened in ${data.year}` }
+      : calendar
+        ? {
+            label: "Contributions",
+            metric: { value: calendar.total, confidence: "verified", note: "Public calendar" },
+            caption: `Public calendar · ${data.year}`,
+          }
+        : { label: "Pull requests", metric: stats.prs, caption: `Opened in ${data.year}` },
+    hasIssues
+      ? { label: "Issues", metric: stats.issues, caption: `Opened in ${data.year}` }
+      : calendar
+        ? {
+            label: "Active days",
+            metric: { value: calendar.activeDays, confidence: "verified", note: "Public calendar" },
+            caption: `With contributions in ${data.year}`,
+          }
+        : { label: "Issues", metric: stats.issues, caption: `Opened in ${data.year}` },
   ];
+  const provenance =
+    hasPrs && hasIssues
+      ? `STARS & FORKS ARE CURRENT TOTALS  ·  PULL REQUESTS & ISSUES OPENED IN ${data.year}`
+      : `STARS & FORKS ARE CURRENT TOTALS  ·  CONTRIBUTIONS FROM GITHUB'S PUBLIC CALENDAR`;
 
   ctx.save();
   ctx.globalAlpha *= out;
@@ -322,9 +347,8 @@ export function drawImpact(rc: RenderContext): void {
     // Provenance note.
     const noteIn = easeOutExpo(phase(t, 0.3 * k, 0.55 * k));
     if (noteIn > 0) {
-      const note = `STARS & FORKS ARE CURRENT TOTALS  ·  PULL REQUESTS & ISSUES OPENED IN ${data.year}`;
       const nf = monoFont(rc, 19, { weight: 600, tracking: 0.05, alpha: 0.66 * noteIn, color: s.fg });
-      drawText(ctx, note, mx, titleBottom + 44, { ...nf, size: fitSize(ctx, note, nf, cw, 12) });
+      drawText(ctx, provenance, mx, titleBottom + 44, { ...nf, size: fitSize(ctx, provenance, nf, cw, 12) });
     }
 
     // Hero card.
@@ -345,7 +369,9 @@ export function drawImpact(rc: RenderContext): void {
     // Footnote.
     const footIn = easeOutExpo(phase(t, 1.7 * k, 0.6 * k));
     if (footIn > 0) {
-      const foot = `STARS & FORKS CURRENT · PRS & ISSUES OPENED IN ${data.year}`;
+      const foot = hasPrs && hasIssues
+        ? `STARS & FORKS CURRENT · PRS & ISSUES OPENED IN ${data.year}`
+        : "STARS & FORKS CURRENT · CONTRIBUTIONS FROM THE PUBLIC CALENDAR";
       const ff = monoFont(rc, 14, { weight: 600, tracking: 0.04, alpha: 0.6 * footIn });
       drawText(ctx, foot, mx, F.bottom - 10, { ...ff, size: fitSize(ctx, foot, ff, cw, 10) });
     }
@@ -357,7 +383,7 @@ export function drawImpact(rc: RenderContext): void {
     if (noteIn > 0) {
       drawText(
         ctx,
-        `STARS & FORKS ARE CURRENT TOTALS  ·  PULL REQUESTS & ISSUES WERE OPENED IN ${data.year}`,
+        provenance,
         mx,
         l1.bottom + 46,
         monoFont(rc, 19, { weight: 600, tracking: 0.08, alpha: 0.66 * noteIn }),
@@ -383,7 +409,9 @@ export function drawImpact(rc: RenderContext): void {
     // Footnote.
     const footIn = easeOutExpo(phase(t, 1.7 * k, 0.6 * k));
     if (footIn > 0) {
-      const foot = `STARS & FORKS CURRENT · PRS & ISSUES OPENED IN ${data.year}`;
+      const foot = hasPrs && hasIssues
+        ? `STARS & FORKS CURRENT · PRS & ISSUES OPENED IN ${data.year}`
+        : "STARS & FORKS CURRENT · CONTRIBUTIONS FROM THE PUBLIC CALENDAR";
       const ff = monoFont(rc, 13.5, { weight: 600, tracking: 0.03, alpha: 0.6 * footIn });
       drawText(ctx, foot, mx, 980, { ...ff, size: fitSize(ctx, foot, ff, cw, 10) });
     }

@@ -1,5 +1,6 @@
 import type {
   Confidence,
+  ContributionSummary,
   HighlightStat,
   SimilarProfile,
   StoryHighlights,
@@ -47,6 +48,16 @@ function confidenceWord(confidence: Confidence): string {
   return confidence === "sampled" ? "Sampled" : confidence === "verified" ? "Verified" : "Unavailable";
 }
 
+/** The exact calendar, whichever way GitHub gave it to us. */
+function calendarOf(stats: WrappedStats): ContributionSummary | null {
+  return stats.contributions ?? stats.publicCalendar;
+}
+
+/** How to credit the calendar in on-screen notes. */
+function calendarWord(c: ContributionSummary): string {
+  return c.source === "public" ? "Public calendar" : "Verified";
+}
+
 function buildTotalCommits(stats: WrappedStats, year: number): HighlightStat {
   const m = stats.commits;
   const label = "Total commits";
@@ -70,30 +81,30 @@ function buildTotalCommits(stats: WrappedStats, year: number): HighlightStat {
 }
 
 function buildLongestStreak(stats: WrappedStats, year: number): HighlightStat {
-  const c = stats.contributions;
+  const c = calendarOf(stats);
   const label = "Longest streak";
-  if (!c) return EMPTY_STAT(label, "Needs a GitHub token");
+  if (!c) return EMPTY_STAT(label, "Contribution calendar unavailable");
   return {
     label,
     value: formatNumber(c.longestStreak),
     unit: c.longestStreak === 1 ? "DAY" : "DAYS",
     note:
       c.activeDays > 0
-        ? `Verified · ${formatNumber(c.activeDays)} active days in ${year}`
-        : `Verified · no active days in ${year}`,
+        ? `${calendarWord(c)} · ${formatNumber(c.activeDays)} active days in ${year}`
+        : `${calendarWord(c)} · no active days in ${year}`,
     confidence: "verified",
   };
 }
 
 function buildBestMonth(stats: WrappedStats, year: number): HighlightStat {
-  const c = stats.contributions;
+  const c = calendarOf(stats);
   const activity = stats.activity;
 
   if (c?.busiestMonth && c.busiestMonth.count > 0) {
     return {
       label: "Most productive month",
       value: monthName(c.busiestMonth.month).toUpperCase(),
-      note: `Verified · ${formatNumber(c.busiestMonth.count)} contributions`,
+      note: `${calendarWord(c)} · ${formatNumber(c.busiestMonth.count)} contributions`,
       confidence: "verified",
     };
   }
@@ -128,20 +139,20 @@ function buildBestMonth(stats: WrappedStats, year: number): HighlightStat {
     }
   }
 
-  return EMPTY_STAT("Most productive month", c ? `No activity recorded in ${year}` : "Needs a GitHub token");
+  return EMPTY_STAT("Most productive month", c ? `No activity recorded in ${year}` : "Contribution calendar unavailable");
 }
 
 function buildBestDay(stats: WrappedStats, year: number): HighlightStat {
-  const c = stats.contributions;
+  const c = calendarOf(stats);
   const label = "Best-performance day";
-  if (!c) return EMPTY_STAT(label, "Needs a GitHub token");
+  if (!c) return EMPTY_STAT(label, "Contribution calendar unavailable");
   if (!c.busiestDay || c.busiestDay.count <= 0) {
     return EMPTY_STAT(label, `No active days in ${year}`, "verified");
   }
   return {
     label,
     value: formatDay(c.busiestDay.date),
-    note: `Verified · ${formatNumber(c.busiestDay.count)} contributions in one day`,
+    note: `${calendarWord(c)} · ${formatNumber(c.busiestDay.count)} contributions in one day`,
     confidence: "verified",
   };
 }
@@ -160,7 +171,7 @@ function buildTotalStars(stats: WrappedStats): HighlightStat {
 }
 
 function buildQuote(stats: WrappedStats, year: number): StoryQuote {
-  const c = stats.contributions;
+  const c = calendarOf(stats);
   const commits = stats.commits;
   const created = stats.reposCreated;
   const pushed = stats.reposPushed;
@@ -213,7 +224,7 @@ function buildQuote(stats: WrappedStats, year: number): StoryQuote {
 }
 
 function buildRank(stats: WrappedStats, year: number): YearRank {
-  const c = stats.contributions;
+  const c = calendarOf(stats);
   const parts: { label: string; value: string; points: number }[] = [];
   let raw = 0;
 

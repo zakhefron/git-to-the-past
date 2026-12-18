@@ -1,4 +1,5 @@
 import type { WrappedData } from "@/types/wrapped";
+import { WRAPPED_SCHEMA_VERSION } from "@/types/wrapped";
 
 const DB_NAME = "gittothepast";
 const DB_VERSION = 1;
@@ -53,6 +54,8 @@ export async function getCachedWrapped(
         const rec = req.result as CacheRecord | undefined;
         if (!rec) return resolve(null);
         if (Date.now() - rec.cachedAt > maxAgeMs) return resolve(null);
+        // Old shapes (before new stats fields) must never render again.
+        if (rec.data.schemaVersion !== WRAPPED_SCHEMA_VERSION) return resolve(null);
         resolve(rec.data);
       };
       req.onerror = () => resolve(null);

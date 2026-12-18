@@ -1001,12 +1001,12 @@ export function WrappedExperience({ username: rawUsername, year }: { username: s
 
               {/* Ended overlay */}
               {ended && (
-                <div className="absolute inset-0 z-30 flex flex-col justify-end bg-gradient-to-t from-[#03040c]/95 via-[#03040c]/70 to-[#03040c]/5 p-5 text-center sm:p-6">
+                <div className="absolute inset-0 z-30 flex flex-col justify-end bg-gradient-to-t from-[#03040c] via-[#03040c]/70 to-[#03040c]/5 p-5 text-center sm:p-6">
                   <span className="chip chip-lime mx-auto">That&apos;s a wrap · {data.year}</span>
-                  <p className="mt-3 font-[family-name:var(--font-display)] text-[clamp(1.65rem,5.6vw,2.15rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
+                  <p className="mx-auto mt-3 w-full font-[family-name:var(--font-display)] text-[clamp(1.45rem,4.6vw,2rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
                     That&apos;s a wrap,
                     <br />
-                    @{data.username}.
+                    <span className="[overflow-wrap:anywhere]">@{data.username}.</span>
                   </p>
                   <p className="mx-auto mt-2 max-w-[17rem] text-[12.5px] leading-relaxed text-cream/60">
                     {formatSeconds(duration)} · six chapters · five switchable scores.

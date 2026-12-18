@@ -451,12 +451,12 @@ export function EmbedExperience({
 
         {/* Ended overlay */}
         {ended && (
-          <div className="absolute inset-0 z-30 flex flex-col justify-end bg-gradient-to-t from-[#03040c]/95 via-[#03040c]/72 to-[#03040c]/5 p-4 text-center">
+          <div className="absolute inset-0 z-30 flex flex-col justify-end bg-gradient-to-t from-[#03040c] via-[#03040c]/72 to-[#03040c]/5 p-4 text-center">
             <span className="chip chip-lime mx-auto">That&apos;s a wrap · {data.year}</span>
-            <p className="mt-3 font-[family-name:var(--font-display)] text-[clamp(1.35rem,5vw,1.9rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
+            <p className="mx-auto mt-3 w-full font-[family-name:var(--font-display)] text-[clamp(1.2rem,4.2vw,1.75rem)] font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-cream">
               That&apos;s a wrap,
               <br />
-              @{data.username}.
+              <span className="[overflow-wrap:anywhere]">@{data.username}.</span>
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button type="button" onClick={() => void startPlayback(0)} className="b-btn b-btn-acid h-11 w-full text-[11px]">

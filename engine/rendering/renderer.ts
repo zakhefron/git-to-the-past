@@ -183,19 +183,15 @@ export class WrappedRenderer {
     return this.theme;
   }
 
-  /** Render one scene to its own canvas slot (used for transition buffers and scene previews). */
-  private renderSceneInto(
+  /** Build the per-frame context shared by scene drawing and chrome. */
+  private contextFor(
     ctx: AnyCtx2D,
     sceneId: SceneId,
     localTime: number,
     duration: number,
     globalTime: number,
-  ): void {
-    const scaleX = this.deviceW / this.width;
-    const scaleY = this.deviceH / this.height;
-    const deviceW = this.deviceW;
-    const deviceH = this.deviceH;
-    const rc: RenderContext = {
+  ): RenderContext {
+    return {
       ctx: ctx as Ctx2D,
       w: this.width,
       h: this.height,
@@ -209,14 +205,46 @@ export class WrappedRenderer {
       globalTime,
       sceneId,
     };
+  }
+
+  /** Render one scene to its own canvas slot (used for transition buffers and scene previews). */
+  private renderSceneInto(
+    ctx: AnyCtx2D,
+    sceneId: SceneId,
+    localTime: number,
+    duration: number,
+    globalTime: number,
+  ): void {
+    const scaleX = this.deviceW / this.width;
+    const scaleY = this.deviceH / this.height;
+    const rc = this.contextFor(ctx, sceneId, localTime, duration, globalTime);
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, deviceW, deviceH);
+    ctx.clearRect(0, 0, this.deviceW, this.deviceH);
     ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     paintBackground(rc);
     SCENES[sceneId].draw(rc);
+    ctx.restore();
+  }
+
+  /**
+   * Persistent chrome (progress ticks, brand pill, handle) painted once on top
+   * of the finished frame, so it never rides or hides behind a scene change.
+   */
+  private paintChrome(
+    ctx: AnyCtx2D,
+    sceneId: SceneId,
+    localTime: number,
+    duration: number,
+    globalTime: number,
+  ): void {
+    const scaleX = this.deviceW / this.width;
+    const scaleY = this.deviceH / this.height;
+    const rc = this.contextFor(ctx, sceneId, localTime, duration, globalTime);
+    ctx.save();
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     paintOverlay(rc);
     ctx.restore();
   }
@@ -278,6 +306,7 @@ export class WrappedRenderer {
         first.segment.duration,
         clamped,
       );
+      this.paintChrome(ctx, first.segment.sceneId, first.localTime, first.segment.duration, clamped);
       return;
     }
 
@@ -290,6 +319,7 @@ export class WrappedRenderer {
         first.segment.duration,
         clamped,
       );
+      this.paintChrome(ctx, first.segment.sceneId, first.localTime, first.segment.duration, clamped);
       return;
     }
     if (p >= 1) {
@@ -300,6 +330,7 @@ export class WrappedRenderer {
         second.segment.duration,
         clamped,
       );
+      this.paintChrome(ctx, second.segment.sceneId, second.localTime, second.segment.duration, clamped);
       return;
     }
 
@@ -332,6 +363,7 @@ export class WrappedRenderer {
       first.segment.sceneId,
       second.segment.sceneId,
     );
+    this.paintChrome(ctx, second.segment.sceneId, second.localTime, second.segment.duration, clamped);
   }
 
   /** Render a single scene at its own local time into the main target (scene preview). */
@@ -348,6 +380,7 @@ export class WrappedRenderer {
     ctx.clearRect(0, 0, this.deviceW, this.deviceH);
     ctx.restore();
     this.renderSceneInto(ctx, sceneId, t, dur, t);
+    this.paintChrome(ctx, sceneId, t, dur, t);
   }
 
   dispose(): void {

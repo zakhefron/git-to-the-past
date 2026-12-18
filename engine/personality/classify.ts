@@ -93,7 +93,7 @@ function metricValue(m: { value: number | null; confidence: string }): number | 
  * that GitHub actually reported; categories with missing evidence score 0.
  */
 export function classifyPersonality(stats: WrappedStats, year = currentYear()): Personality {
-  const c = stats.contributions;
+  const c = stats.contributions ?? stats.publicCalendar;
   const activity = stats.activity;
 
   const languageCount = stats.languages.length;

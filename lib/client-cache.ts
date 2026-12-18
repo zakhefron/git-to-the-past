@@ -1,4 +1,4 @@
-import type { WrappedData } from "@/types/wrapped";
+import type { PublicContributions, WrappedData } from "@/types/wrapped";
 import { currentYear, normalizeYear } from "@/types/wrapped";
 import { buildDemoData, DEMO_USERNAME } from "@/lib/demo";
 import { collectWrappedData, type CollectOptions } from "@/engine/github/collect";
@@ -54,6 +54,25 @@ export class CachedCollectError extends Error {
 }
 
 /**
+ * Exact public contribution calendar through our own route (github.com has no
+ * CORS headers). Never blocks the story: any failure returns null.
+ */
+async function fetchPublicCalendar(
+  username: string,
+  year: number,
+  signal?: AbortSignal,
+): Promise<PublicContributions | null> {
+  try {
+    const res = await fetch(`/api/contributions/${encodeURIComponent(username)}?year=${year}`, { signal });
+    if (!res.ok) return null;
+    const json = (await res.json()) as PublicContributions;
+    return Array.isArray(json.calendar) && json.calendar.length > 0 ? json : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Full data pipeline: memory → IndexedDB (30 min TTL) → live GitHub collection.
  * Only `force` skips both caches. Demo usernames never hit the network.
  */
@@ -78,7 +97,10 @@ export async function collectCached(
       return { data: cached, source: "cache" };
     }
   }
-  const data = await collectWrappedData(username, options);
+  // Without a token GitHub's GraphQL calendar is closed, but the public one
+  // is exact and open: read it before aggregating.
+  const publicCalendar = opts.token ? null : await fetchPublicCalendar(key, year, opts.signal);
+  const data = await collectWrappedData(username, { ...options, publicCalendar });
   memory.set(memoryKey(data.username, year), data);
   void setCachedWrapped(data);
   return { data, source: "network" };
