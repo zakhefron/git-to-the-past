@@ -20,6 +20,7 @@
     "@fontsource/anton": "^5.2.8",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/instrument-serif": "^5.2.8",
+    "@vercel/analytics": "^2.0.1",
     "gsap": "^3.15.1",
     "mediabunny": "^1.66.8",
     "next": "16.5.3",
