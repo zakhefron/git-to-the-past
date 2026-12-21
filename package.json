@@ -7,10 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -29,7 +26,6 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
@@ -37,7 +33,6 @@
     "@types/three": "^0.187.0",
     "playwright-core": "^1.66.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
-    "wrangler": "^4.176.0"
+    "typescript": "^5.9.3"
   }
 }

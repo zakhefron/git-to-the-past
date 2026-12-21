@@ -11,7 +11,7 @@ Every story is also shareable as a link and embeddable as a compact 9:16 player.
   <a href="https://react.dev"><img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white"></a>
   <a href="https://www.typescriptlang.org"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white"></a>
   <a href="https://tailwindcss.com"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white"></a>
-  <a href="https://developers.cloudflare.com/workers/"><img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white"></a>
+  <a href="https://vercel.com"><img alt="Vercel" src="https://img.shields.io/badge/Vercel-Deploy-000000?logo=vercel&logoColor=white"></a>
 </p>
 
 ---
@@ -51,7 +51,7 @@ The fictional `@sample` profile ships with the app, so the landing preview and `
 | Film rendering | Canvas 2D |
 | Score | Web Audio |
 | Video export | WebCodecs + Mediabunny |
-| Deployment | Cloudflare Workers via `@opennextjs/cloudflare` |
+| Deployment | Vercel (Next.js native) |
 
 ## Getting started
 
@@ -86,15 +86,14 @@ Export needs a Chromium-based browser with WebCodecs (recent Chrome or Edge). If
 
 ## Deployment
 
-The app runs as a Cloudflare Worker through the OpenNext adapter. The Worker name in `wrangler.jsonc` must match the Worker in your Cloudflare account (`git-to-the-past`).
+The app deploys to Vercel as a standard Next.js project. The two API routes (`/api/trending/developers` and `/api/contributions/[username]`) run as serverless functions; both read public GitHub pages on the server because github.com sends no CORS headers.
 
 ```bash
-npm run cf:build     # next build + OpenNext bundle (.open-next/worker.js)
-npm run cf:preview   # build and preview locally with wrangler
-npm run cf:deploy    # build and deploy to Cloudflare
+npm run build   # production build
+npm run start   # serve it locally
 ```
 
-For Cloudflare's Workers Builds, use `npm run cf:build` as the build command and `npx wrangler deploy` as the deploy command. Configuration lives in `wrangler.jsonc` and `open-next.config.ts`.
+Import the repository in Vercel (or run `npx vercel`) and deploy — no extra configuration is required. Vercel Web Analytics is wired up in `app/layout.tsx`.
 
 ## Project structure
 
@@ -121,8 +120,6 @@ engine/
 themes/                  the Wrapped look (per-chapter palettes, motifs, fonts)
 lib/demo.ts              fictional @sample dataset, generated per year
 scripts/                 capture and export verification harnesses
-wrangler.jsonc           Cloudflare Worker configuration
-open-next.config.ts      OpenNext adapter configuration
 ```
 
 ## Verification scripts
